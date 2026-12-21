@@ -9,6 +9,7 @@ Adding a new stack: see CONTRIBUTING.md ("Adding a stack").
 from . import (
     angular,
     django,
+    fastapi,
     generic,
     go,
     laravel,
@@ -22,7 +23,7 @@ from . import (
 )
 from .base import Extractor, Stack, StackExtractor
 
-_MODULES = [angular, django, generic, go, laravel, nestjs, nextjs, node, python, react, react_router, remix]
+_MODULES = [angular, django, fastapi, generic, go, laravel, nestjs, nextjs, node, python, react, react_router, remix]
 STACKS = {m.EXTRACTOR.name: m.EXTRACTOR for m in _MODULES}
 
 
