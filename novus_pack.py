@@ -20,6 +20,7 @@ import re
 import subprocess
 import sys
 
+from extractors.fastapi import has_fastapi_dependency
 from i18n import (
     print_i18n as print,
 )
@@ -249,8 +250,6 @@ def detect_stack(root: str = ".") -> tuple[str, str]:
         return "go", "Go (Gin) project detected"
 
     d = _deps(root)
-    if not d:
-        return "", ""
     markers = [
         ("nestjs", "🟢 Estructura: NestJS Detectado", lambda: "@nestjs/core" in d),
         ("nextjs", "▲ Estructura: Next.js Detectado", lambda: "next" in d),
@@ -268,6 +267,10 @@ def detect_stack(root: str = ".") -> tuple[str, str]:
     for st, label, f in markers:
         if f():
             return st, label
+    if has_fastapi_dependency(root):
+        return "fastapi", "🐍 Estructura: FastAPI Detectado"
+    if not d:
+        return "", ""
     return "node", "🟢 Estructura: Node.js (genérico) Detectado"
 
 
@@ -287,7 +290,7 @@ def _template(root: str, stack: str, label: str) -> tuple[list[str], str]:
         if E("Makefile"): inc.append("Makefile")
         if E("docs"): inc.append("docs/**/*")
         return inc, "🕸️ Estructura: API Gateway (KrakenD) Detectado"
-    if E("backend") or E("frontend") or E("api"):
+    if E("backend") or E("frontend") or (E("api") and stack != "fastapi"):
         for d_ in ("backend/src", "frontend/src", "api/src", "scripts"):
             if E(d_): inc.append(f"{d_}/**/*")
         return inc, "💎 Estructura: Monorepo Detectado"
@@ -313,7 +316,12 @@ def _template(root: str, stack: str, label: str) -> tuple[list[str], str]:
         for d_ in ("docs", "extractors", "scripts"):
             if E(d_): inc.append(f"{d_}/**/*")
         return inc, "🐍 Estructura: Python Detectado"
-    if stack == "nestjs":
+    if stack == "fastapi":
+        for directory in ("app", "api", "routers", "schemas", "models", "src", "docs"):
+            if E(directory):
+                inc.append(f"{directory}/**/*")
+        inc += ["**/*.py", "pyproject.toml", "requirements.txt"]
+    elif stack == "nestjs":
         inc.append("src/**/*")
         if E("scripts"): inc.append("scripts/**/*")
         if E("nest-cli.json"): inc.append("nest-cli.json")

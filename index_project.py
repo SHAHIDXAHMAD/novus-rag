@@ -8066,11 +8066,11 @@ def detect_stack() -> str:
                 content = _method_fields.read()
             if "django" in content.lower():
                 return "django"
-            if "fastapi" in content.lower() or "flask" in content.lower():
-                return "python"
         except (OSError, ValueError) as exc:
             # the exists() above already filters the normal case: reaching here is rare
             print(f"⚠️ [stack] {_manifest} ilegible: {exc}", file=sys.stderr)
+        if has_fastapi_dependency():
+            return "fastapi"
         return "python"
     return "generic"
 
@@ -8079,6 +8079,7 @@ def detect_stack() -> str:
 # file extensions that represent it. The dicts below are re-exported from the
 # extractors package so existing call sites keep working unchanged.
 import extractors as _extractors
+from extractors.fastapi import has_fastapi_dependency
 
 STACK_GRAPH_PROMPTS = _extractors.STACK_GRAPH_PROMPTS
 STACK_CONVENTIONS_PROMPTS = _extractors.STACK_CONVENTIONS_PROMPTS
